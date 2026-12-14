@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lección · Otolingo</title>
+<link rel="stylesheet" href="assets/css/otolingo.css">
+</head>
+<body>
+<div class="lec" role="main">
+  <div class="lec-top">
+    <button type="button" class="lec-x" id="salir" aria-label="Salir de la lección">✕</button>
+    <div class="lec-barra" role="progressbar" aria-label="Avance de la lección"><div class="lec-relleno" id="relleno"></div></div>
+    <div class="lec-vidas" id="vidas" aria-label="Vidas">❤️ 5</div>
+  </div>
+  <div class="lec-cuerpo" id="cuerpo"><p class="vacio">Cargando lección…</p></div>
+  <div class="lec-pie" id="pie"><div class="lec-pie-in"><div class="lec-fb" id="fb" aria-live="polite"></div><button type="button" class="btn" id="btn" disabled>COMPROBAR</button></div></div>
+</div>
+<div class="dialogo" id="dlg" hidden role="dialog" aria-modal="true"><div class="dialogo-c" id="dlgc"></div></div>
+<script src="assets/js/comun.js"></script>
+<script src="assets/js/leccion.js"></script>
+</body>
+</html>

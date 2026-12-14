@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi perfil · Otolingo</title>
+<link rel="stylesheet" href="assets/css/otolingo.css">
+</head>
+<body>
+<main class="pagina">
+  <p id="carga" class="vacio">Cargando tu perfil…</p>
+  <div id="contenido" hidden>
+    <section class="cuadro perfil-cab">
+      <button class="foto-grande" id="foto" type="button" aria-label="Cambiar foto de perfil">?</button>
+      <div style="flex:1 1 240px"><h1 id="nombre" style="margin-bottom:.1em"></h1><p id="datos" style="color:var(--suave);margin:0"></p></div>
+      <button class="btn sec" id="editar" type="button">Editar perfil</button>
+    </section>
+    <section class="stats" aria-label="Estadísticas">
+      <div class="stat"><span class="ic">🔥</span><div><b id="sRacha">0</b><span>días de racha</span></div></div>
+      <div class="stat"><span class="ic">⭐</span><div><b id="sXp">0</b><span>puntos de experiencia</span></div></div>
+      <div class="stat"><span class="ic">🔊</span><div><b id="sPal">0</b><span>palabras practicadas</span></div></div>
+      <div class="stat"><span class="ic">🎯</span><div><b id="sPre">–</b><span>de aciertos</span></div></div>
+    </section>
+    <h2>Progreso del curso</h2>
+    <div class="cuadro" id="unidades"></div>
+    <h2 class="seccion-t">Logros</h2>
+    <div class="logros" id="logros"></div>
+    <h2 class="seccion-t">Juegos</h2>
+    <div class="cuadro" id="juegos"></div>
+  </div>
+</main>
+<div class="dialogo" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dialogo-c">
+  <h2 id="dlgT">Editar perfil</h2>
+  <div class="campo"><label for="eFoto">Foto de perfil</label><input id="eFoto" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WEBP, hasta 3 MB.</small>
+    <div style="margin-top:6px"><button class="btn-salir" id="quitar" type="button" style="padding-left:0">Quitar foto</button></div></div>
+  <div class="campo"><label for="eNombre">Nombre</label><input id="eNombre" maxlength="30"></div>
+  <div class="campo"><label for="ePais">País</label><select id="ePais"></select></div>
+  <div class="campo"><label for="eNivel">Nivel de otomí</label><select id="eNivel"><option value="1">1 · Desde cero</option><option value="2">2 · Algunas palabras</option><option value="3">3 · Frases sencillas</option><option value="4">4 · Converso un poco</option><option value="5">5 · Fluidez</option></select></div>
+  <p class="msg" id="msg" role="alert"></p>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn sec" id="cancelar" type="button">Cancelar</button><button class="btn" id="guardar" type="button">Guardar</button></div>
+</div></div>
+<script src="assets/js/comun.js"></script>
+<script src="assets/js/perfil.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar · Otolingo</title>
+<link rel="stylesheet" href="assets/css/otolingo.css">
+</head>
+<body data-publica="1">
+<main class="acceso"><div class="acceso-caja">
+  <a class="marca" href="index.html" style="justify-content:center;margin-bottom:18px"><img src="assets/img/logo.jpg" alt="">Otolingo</a>
+  <div class="cuadro">
+    <h1 style="font-size:1.7rem">Entrar a tu cuenta</h1>
+    <form id="f" novalidate>
+      <div class="campo"><label for="email">Correo</label><input id="email" type="email" autocomplete="email" required></div>
+      <div class="campo"><label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" required></div>
+      <p class="msg" id="msg" role="alert"></p>
+      <button class="btn" style="width:100%" id="ir">Entrar</button>
+    </form>
+    <p style="margin:16px 0 0;text-align:center">¿Aún no tienes cuenta? <a href="registro.html">Regístrate</a></p>
+  </div>
+</div></main>
+<script src="assets/js/comun.js"></script>
+<script>
+  const f = document.getElementById("f"), msg = document.getElementById("msg");
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault(); msg.className = "msg"; msg.textContent = "";
+    const email = f.email.value.trim(), pass = f.pass.value;
+    if (!email || !pass) { msg.className = "msg mal"; msg.textContent = "Escribe tu correo y tu contraseña."; return; }
+    const b = document.getElementById("ir"); b.disabled = true;
+    const r = await Otolingo.api("login.php", { email, contrasena: pass });
+    if (r.ok) location.href = "aprender.html"; else { msg.className = "msg mal"; msg.textContent = r.mensaje; b.disabled = false; }
+  });
+</script>
+</body>
+</html>

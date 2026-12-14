@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Otolingo · Aprende otomí escuchando</title>
+<link rel="stylesheet" href="assets/css/otolingo.css">
+</head>
+<body data-publica="1">
+<header class="nav"><div class="nav-in"><a class="marca" href="index.html"><img src="assets/img/logo.jpg" alt="">Otolingo</a>
+  <div class="nav-estado"><a class="btn sec" id="enlaceIn" href="login.html" style="padding:8px 18px">Entrar</a></div></div><div class="banda"></div></header>
+
+<main class="pagina">
+  <section class="hero">
+    <div>
+      <h1>Aprende otomí, una palabra a la vez, y escúchala en cada tarjeta.</h1>
+      <p>Lecciones cortas con imágenes, audio y práctica de escritura. Empieza con los colores, los animales y los saludos del Valle de Toluca.</p>
+      <div class="acciones">
+        <a class="btn" id="btnEmpezar" href="registro.html">Crear mi cuenta</a>
+        <a class="btn sec" href="cultura.html">Conocer San Nicolás Peralta</a>
+      </div>
+    </div>
+    <div class="hero-img">
+      <img class="mascota" src="assets/img/capibara.png" alt="Capibara con libros, la mascota de Otolingo">
+      <div class="burbuja">Toca para oír<br><b id="heroPalabra">Roxa</b> 🔊</div>
+    </div>
+  </section>
+
+  <section class="cuatro" aria-label="Qué incluye">
+    <div class="cuadro"><h3>🔊 Audio en cada tarjeta</h3><p>Toca la bocina para escuchar cómo suena cada palabra, antes y después de responder.</p></div>
+    <div class="cuadro"><h3>🧩 Cinco tipos de ejercicio</h3><p>Elegir, escuchar, unir parejas, escribir y dictado.</p></div>
+    <div class="cuadro"><h3>🔥 Racha y puntos</h3><p>Practica un poco cada día, junta XP y desbloquea logros.</p></div>
+    <div class="cuadro"><h3>🎮 Juegos</h3><p>Memorama con sonido, sopa de letras y “Escucha y elige”.</p></div>
+  </section>
+</main>
+<script src="assets/js/comun.js"></script>
+<script>
+  // Botón de muestra: reproduce el audio real de "Roxa"
+  const demo = { audio: "assets/audio/roxa.mp3", otomi: "Roxa" };
+  document.querySelector(".burbuja").style.cursor = "pointer";
+  document.querySelector(".burbuja").addEventListener("click", () => Otolingo.sonar(demo));
+  Otolingo.api("yo.php").then((yo) => { if (yo.autenticado) { document.getElementById("enlaceIn").textContent = "Continuar"; document.getElementById("enlaceIn").href = "aprender.html";
+    const b = document.getElementById("btnEmpezar"); b.textContent = "Seguir aprendiendo"; b.href = "aprender.html"; } });
+</script>
+</body>
+</html>

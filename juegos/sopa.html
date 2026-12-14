@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" data-base="../">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sopa de letras · Otolingo</title>
+<link rel="stylesheet" href="../assets/css/otolingo.css">
+</head>
+<body>
+<main class="pagina">
+  <h1>Sopa de letras</h1>
+  <p style="color:var(--suave)">Toca la primera y la última letra de cada palabra en otomí. La bocina te da una pista de audio. Los apóstrofos no cuentan.</p>
+  <div class="panel-juego">
+    <label>Nivel <select id="nivel"><option value="facil">Fácil · 8×8</option><option value="medio">Medio · 10×10</option><option value="dificil">Difícil · 12×12</option></select></label>
+    <label>Tema <select id="unidad"></select></label>
+    <button class="btn" id="nuevo" type="button">NUEVA PARTIDA</button>
+    <span class="chip">⏱ <span id="tiempo">0:00</span></span><span class="chip">Pistas: <span id="pistas">0</span></span>
+  </div>
+  <p id="aviso" class="aviso" hidden></p>
+  <div class="sopa-lado"><div class="sopa" id="sopa" role="grid" aria-label="Sopa de letras"></div><ul class="lista-palabras" id="lista"></ul></div>
+</main>
+<div class="dialogo" id="dlg" hidden role="dialog" aria-modal="true"><div class="dialogo-c" id="dlgc"></div></div>
+<script src="../assets/js/comun.js"></script><script src="../assets/js/juegos.js"></script>
+<script>
+(async function () {
+  const { $, el, mezclar, sonar } = Otolingo; Otolingo.nav("juegos");
+  try { await Juego.cargar(); } catch (e) { $("#aviso").hidden = false; $("#aviso").textContent = e.message; return; }
+  const D8 = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];
+  const NIV = { facil: { n: 8, k: 5, dirs: [[0, 1], [1, 0]] }, medio: { n: 10, k: 7, dirs: D8.slice(0, 4) }, dificil: { n: 12, k: 9, dirs: D8 } };
+  const letras = (t) => Array.from(t.otomi.normalize("NFC").toUpperCase().replace(/['’`´-]/g, ""));
+  const apta = (n) => (p) => !/\s/.test(p.otomi) && letras(p).length >= 3 && letras(p).length <= n - 1;
+  const reloj = Juego.reloj($("#tiempo"));
+  const llenar = () => { const v = NIV[$("#nivel").value]; Juego.llenarUnidades($("#unidad"), apta(v.n), 3); };
+  llenar(); $("#nivel").addEventListener("change", llenar);
+  let celdas = [], pal = [], ini = null, pistas = 0, halladas = 0, ya = false;
+  const rnd = (k) => Math.floor(Math.random() * k);
+
+  function nueva() {
+    ya = false; $("#aviso").hidden = true; const v = NIV[$("#nivel").value], N = v.n; reloj.parar();
+    const base = mezclar(Juego.palabrasDe($("#unidad").value, apta(N))); const vistas = new Set(); const cand = [];
+    base.forEach((p) => { const k = letras(p).join(""); if (!vistas.has(k)) { vistas.add(k); cand.push(p); } });
+    if (cand.length < 3) { $("#aviso").hidden = false; $("#aviso").textContent = "Ese tema no tiene suficientes palabras para este nivel."; return; }
+    const g = Array.from({ length: N }, () => Array(N).fill("")); pal = [];
+    cand.sort((a, b) => letras(b).length - letras(a).length).slice(0, Math.max(3, Math.min(v.k, cand.length))).forEach((p) => {
+      const L = letras(p);
+      for (let i = 0; i < 400; i++) {
+        const [dr, dc] = v.dirs[rnd(v.dirs.length)], r0 = rnd(N), c0 = rnd(N), r1 = r0 + dr * (L.length - 1), c1 = c0 + dc * (L.length - 1);
+        if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N) continue;
+        let ok = true; for (let k = 0; k < L.length; k++) { const x = g[r0 + dr * k][c0 + dc * k]; if (x && x !== L[k]) { ok = false; break; } }
+        if (!ok) continue;
+        for (let k = 0; k < L.length; k++) g[r0 + dr * k][c0 + dc * k] = L[k];
+        pal.push({ p, L, r0, c0, dr, dc, hecha: false }); return;
+      }
+    });
+    const AB = "AEIOUBDGHJKMNPSTXYZ"; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!g[r][c]) g[r][c] = AB[rnd(AB.length)];
+    const s = $("#sopa"); s.innerHTML = ""; s.style.gridTemplateColumns = "repeat(" + N + ",1fr)"; celdas = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const b = el("button", "celda", g[r][c]); b.type = "button"; b.dataset.r = r; b.dataset.c = c; b.setAttribute("aria-label", "Letra " + g[r][c]); b.addEventListener("click", () => tocar(r, c, b)); s.append(b); celdas.push(b); }
+    const l = $("#lista"); l.innerHTML = "";
+    pal.forEach((w) => { const li = el("li"); const vz = el("button", "voz", "🔊"); vz.type = "button"; vz.setAttribute("aria-label", "Pista: escuchar"); vz.addEventListener("click", () => { pistas++; $("#pistas").textContent = pistas; sonar(w.p, vz); });
+      li.append(vz, el("span", "", w.p.espanol)); w.li = li; l.append(li); });
+    ini = null; pistas = 0; halladas = 0; $("#pistas").textContent = 0; $("#tiempo").textContent = "0:00"; reloj.iniciar();
+  }
+  const cel = (r, c) => celdas[r * NIV[$("#nivel").value].n + c];
+  function tocar(r, c, b) {
+    if (!ini) { ini = { r, c }; b.classList.add("sel"); return; }
+    const a = ini; ini = null; celdas.forEach((x) => x.classList.remove("sel"));
+    const dr = Math.sign(r - a.r), dc = Math.sign(c - a.c), lr = Math.abs(r - a.r), lc = Math.abs(c - a.c);
+    if (!(lr === lc || lr === 0 || lc === 0) || (lr === 0 && lc === 0)) return;
+    const len = Math.max(lr, lc) + 1, seq = []; for (let k = 0; k < len; k++) seq.push(cel(a.r + dr * k, a.c + dc * k).textContent);
+    const w = pal.find((x) => !x.hecha && (x.L.join("") === seq.join("") || x.L.slice().reverse().join("") === seq.join("")));
+    if (!w) return;
+    w.hecha = true; w.li.classList.add("hecha"); for (let k = 0; k < len; k++) cel(a.r + dr * k, a.c + dc * k).classList.add("hallada"); sonar(w.p); halladas++;
+    if (halladas === pal.length && !ya) { ya = true; const seg = reloj.parar(); const puntos = Math.max(0, pal.length * 25 + Math.max(0, 120 - seg) - pistas * 5); setTimeout(() => Juego.terminar("sopa", puntos, pal.length, seg, "¡Encontraste todas!"), 700); }
+  }
+  $("#nuevo").addEventListener("click", nueva); document.addEventListener("jugar-otra", nueva); nueva();
+})();
+</script>
+</body>
+</html>

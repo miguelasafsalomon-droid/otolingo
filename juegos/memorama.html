@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" data-base="../">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memorama · Otolingo</title>
+<link rel="stylesheet" href="../assets/css/otolingo.css">
+</head>
+<body>
+<main class="pagina">
+  <h1>Memorama con sonido</h1>
+  <p style="color:var(--suave)">Une cada palabra en otomí con su imagen. Al voltear la palabra, la escuchas.</p>
+  <div class="panel-juego">
+    <label>Nivel <select id="nivel"><option value="6">Fácil · 6 pares</option><option value="8">Medio · 8 pares</option><option value="10">Difícil · 10 pares</option></select></label>
+    <label>Tema <select id="unidad"></select></label>
+    <button class="btn" id="nuevo" type="button">NUEVA PARTIDA</button>
+    <span class="chip">⏱ <span id="tiempo">0:00</span></span><span class="chip">Intentos: <span id="intentos">0</span></span>
+  </div>
+  <p id="aviso" class="aviso" hidden></p>
+  <div class="memo" id="tablero" aria-live="polite"></div>
+</main>
+<div class="dialogo" id="dlg" hidden role="dialog" aria-modal="true"><div class="dialogo-c" id="dlgc"></div></div>
+<script src="../assets/js/comun.js"></script><script src="../assets/js/juegos.js"></script>
+<script>
+(async function () {
+  const { $, el, mezclar, visual, sonar } = Otolingo;
+  Otolingo.nav("juegos");
+  try { await Juego.cargar(); } catch (e) { $("#aviso").hidden = false; $("#aviso").textContent = e.message; return; }
+  const reloj = Juego.reloj($("#tiempo")); const apta = (p) => true;
+  const llenar = () => Juego.llenarUnidades($("#unidad"), apta, +$("#nivel").value);
+  llenar(); $("#nivel").addEventListener("change", llenar);
+  let abiertas = [], bloqueo = false, pares = 0, total = 0, intentos = 0, fallos = 0, ya = false;
+
+  function nueva() {
+    ya = false; $("#aviso").hidden = true; reloj.parar(); $("#tiempo").textContent = "0:00"; abiertas = []; bloqueo = false; pares = 0; intentos = 0; fallos = 0; $("#intentos").textContent = 0;
+    total = +$("#nivel").value; const elegidas = mezclar(Juego.palabrasDe($("#unidad").value, apta)).slice(0, total);
+    if (elegidas.length < total) { $("#aviso").hidden = false; $("#aviso").textContent = "Este tema no tiene suficientes palabras para ese nivel. Elige otro."; $("#tablero").innerHTML = ""; return; }
+    const cartas = [];
+    elegidas.forEach((t) => { cartas.push({ t, k: "o" }); cartas.push({ t, k: "e" }); });
+    const tab = $("#tablero"); tab.innerHTML = ""; tab.style.gridTemplateColumns = "repeat(" + (total === 10 ? 5 : 4) + ",1fr)";
+    mezclar(cartas).forEach((c) => {
+      const b = el("button", "carta"); b.type = "button"; b.setAttribute("aria-label", "Carta");
+      const w = el("div"); const dorso = el("div", "cara dorso", "?"); const f = el("div", "cara frente");
+      if (c.k === "o") { f.append(el("div", "t-otomi", c.t.otomi), el("div", "", "🔊")); } else { f.append(visual(c.t), el("div", "t-esp", c.t.espanol)); }
+      w.append(dorso, f); b.append(w); b.addEventListener("click", () => voltear(b, c)); tab.append(b);
+    });
+  }
+  function voltear(b, c) {
+    if (bloqueo || b.classList.contains("vol") || b.classList.contains("par")) return;
+    if (!reloj.segundos && !abiertas.length && pares === 0 && intentos === 0) reloj.iniciar();
+    b.classList.add("vol"); if (c.k === "o") sonar(c.t);
+    abiertas.push({ b, c }); if (abiertas.length < 2) return;
+    intentos++; $("#intentos").textContent = intentos;
+    const [x, y] = abiertas;
+    if (x.c.t.id === y.c.t.id && x.c.k !== y.c.k) {
+      [x.b, y.b].forEach((q) => { q.classList.remove("vol"); q.classList.add("par"); }); abiertas = []; pares++;
+      sonar(x.c.t);
+      if (pares === total && !ya) { ya = true; const seg = reloj.parar(); const puntos = Math.max(0, total * 20 + Math.max(0, 90 - seg) - fallos * 3); setTimeout(() => Juego.terminar("memorama", puntos, total, seg, "¡Memorama completo!"), 700); }
+    } else { fallos++; bloqueo = true; setTimeout(() => { x.b.classList.remove("vol"); y.b.classList.remove("vol"); abiertas = []; bloqueo = false; }, 900); }
+  }
+  $("#nuevo").addEventListener("click", nueva); document.addEventListener("jugar-otra", nueva); nueva();
+})();
+</script>
+</body>
+</html>

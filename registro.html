@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crear cuenta · Otolingo</title>
+<link rel="stylesheet" href="assets/css/otolingo.css">
+</head>
+<body data-publica="1">
+<main class="acceso"><div class="acceso-caja">
+  <a class="marca" href="index.html" style="justify-content:center;margin-bottom:18px"><img src="assets/img/logo.jpg" alt="">Otolingo</a>
+  <div class="cuadro">
+    <h1 style="font-size:1.7rem">Crea tu cuenta</h1>
+    <form id="f" novalidate>
+      <div class="campo"><label for="nombre">Nombre</label><input id="nombre" autocomplete="given-name" maxlength="30" required></div>
+      <div class="campo"><label for="email">Correo</label><input id="email" type="email" autocomplete="email" required></div>
+      <div class="campo"><label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="new-password" maxlength="64" required>
+        <small id="reglas">8 a 64 caracteres, con mayúscula, minúscula, número y símbolo.</small></div>
+      <div class="campo"><label for="nac">Fecha de nacimiento</label><input id="nac" type="date" required></div>
+      <div class="campo"><label for="pais">País</label><select id="pais"><option>México</option><option>Argentina</option><option>Bolivia</option><option>Chile</option><option>Colombia</option><option>Costa Rica</option><option>Cuba</option><option>Ecuador</option><option>El Salvador</option><option>España</option><option>Estados Unidos</option><option>Guatemala</option><option>Honduras</option><option>Nicaragua</option><option>Panamá</option><option>Paraguay</option><option>Perú</option><option>Puerto Rico</option><option>República Dominicana</option><option>Uruguay</option><option>Venezuela</option><option>Otro</option></select></div>
+      <div class="campo"><label for="nivel">¿Cuánto otomí sabes?</label>
+        <select id="nivel"><option value="1">Nada, empiezo desde cero</option><option value="2">Conozco algunas palabras</option><option value="3">Entiendo frases sencillas</option><option value="4">Converso un poco</option><option value="5">Lo hablo con fluidez</option></select></div>
+      <p class="msg" id="msg" role="alert"></p>
+      <button class="btn" style="width:100%" id="ir">Crear cuenta</button>
+    </form>
+    <p style="margin:16px 0 0;text-align:center">¿Ya tienes cuenta? <a href="login.html">Entrar</a></p>
+  </div>
+</div></main>
+<script src="assets/js/comun.js"></script>
+<script>
+  const f = document.getElementById("f"), msg = document.getElementById("msg");
+  const hoy = new Date(); document.getElementById("nac").max = new Date(hoy.getFullYear() - 5, hoy.getMonth(), hoy.getDate()).toISOString().slice(0, 10);
+  const ok = (p) => p.length >= 8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
+  f.pass.addEventListener("input", () => { document.getElementById("reglas").style.color = f.pass.value && !ok(f.pass.value) ? "var(--mal)" : ""; });
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault(); msg.className = "msg"; msg.textContent = "";
+    const d = { nombre: f.nombre.value.trim(), email: f.email.value.trim(), contrasena: f.pass.value, fecha_nac: f.nac.value, pais: f.pais.value, nivel: +f.nivel.value };
+    const falla = (t) => { msg.className = "msg mal"; msg.textContent = t; };
+    if (d.nombre.length < 2) return falla("Escribe tu nombre.");
+    if (!/^\S+@\S+\.\S+$/.test(d.email)) return falla("Escribe un correo válido.");
+    if (!ok(d.contrasena)) return falla("La contraseña no cumple los requisitos.");
+    if (!d.fecha_nac) return falla("Escribe tu fecha de nacimiento.");
+    const b = document.getElementById("ir"); b.disabled = true;
+    const r = await Otolingo.api("registro.php", d);
+    if (!r.ok) { falla(r.mensaje); b.disabled = false; return; }
+    const l = await Otolingo.api("login.php", { email: d.email, contrasena: d.contrasena });
+    location.href = l.ok ? "aprender.html" : "login.html";
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" data-base="../">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escucha y elige · Otolingo</title>
+<link rel="stylesheet" href="../assets/css/otolingo.css">
+</head>
+<body>
+<main class="pagina" style="max-width:760px">
+  <h1>Escucha y elige</h1>
+  <div class="panel-juego">
+    <label>Tema <select id="unidad"></select></label>
+    <button class="btn" id="nuevo" type="button">NUEVA PARTIDA</button>
+    <span class="chip">Ronda <span id="ronda">0</span>/10</span><span class="chip">⭐ <span id="pts">0</span></span><span class="chip">⏱ <span id="tiempo">0:00</span></span>
+  </div>
+  <p id="aviso" class="aviso" hidden></p>
+  <div id="zona" aria-live="polite"></div>
+</main>
+<div class="dialogo" id="dlg" hidden role="dialog" aria-modal="true"><div class="dialogo-c" id="dlgc"></div></div>
+<script src="../assets/js/comun.js"></script><script src="../assets/js/juegos.js"></script>
+<script>
+(async function () {
+  const { $, el, mezclar, tarjeta, sonar } = Otolingo; Otolingo.nav("juegos");
+  try { await Juego.cargar(); } catch (e) { $("#aviso").hidden = false; $("#aviso").textContent = e.message; return; }
+  const reloj = Juego.reloj($("#tiempo")); Juego.llenarUnidades($("#unidad"), () => true, 4);
+  const RONDAS = 10; let cola = [], n = 0, puntos = 0, aciertos = 0, cerrado = false;
+  function nueva() {
+    $("#aviso").hidden = true; const pool = Juego.palabrasDe($("#unidad").value, () => true);
+    if (pool.length < 4) { $("#aviso").hidden = false; $("#aviso").textContent = "Elige un tema con al menos 4 palabras."; return; }
+    cola = []; while (cola.length < RONDAS) cola = cola.concat(mezclar(pool)); cola = cola.slice(0, RONDAS);
+    n = 0; puntos = 0; aciertos = 0; $("#pts").textContent = 0; reloj.iniciar(); ronda();
+  }
+  function ronda() {
+    const t = cola[n]; $("#ronda").textContent = n + 1; cerrado = false; const z = $("#zona"); z.innerHTML = "";
+    const pool = Juego.palabrasDe($("#unidad").value, () => true);
+    const ops = mezclar([t].concat(mezclar(pool.filter((p) => p.id !== t.id)).slice(0, 3)));
+    const bt = el("button", "altavoz", "🔊"); bt.type = "button"; bt.setAttribute("aria-label", "Escuchar de nuevo"); bt.addEventListener("click", () => sonar(t, bt));
+    z.append(el("h2", "", "¿Qué palabra escuchas?"), bt);
+    const g = el("div", "opciones");
+    ops.forEach((o) => g.append(tarjeta(o, "espanol", (oo, b) => {
+      if (cerrado) return; cerrado = true; const ok = oo.id === t.id;
+      b.classList.add(ok ? "ok" : "mal"); if (!ok) g.querySelector(`[data-id="${t.id}"]`).classList.add("ok");
+      if (ok) { aciertos++; puntos += 10 + Math.max(0, 5 - Math.floor(reloj.segundos / Math.max(1, n + 1) / 2)); $("#pts").textContent = puntos; }
+      sonar(t); const sig = el("button", "btn", n + 1 >= RONDAS ? "VER RESULTADO" : "SIGUIENTE"); sig.type = "button"; sig.style.marginTop = "18px";
+      sig.addEventListener("click", () => { n++; if (n >= RONDAS) { const seg = reloj.parar(); Juego.terminar("escucha", puntos, aciertos, seg, aciertos >= 8 ? "¡Qué buen oído!" : "¡Buena práctica!"); } else ronda(); });
+      z.append(sig); sig.focus();
+    })));
+    z.append(g); setTimeout(() => sonar(t, bt), 250);
+  }
+  $("#nuevo").addEventListener("click", nueva); document.addEventListener("jugar-otra", nueva); nueva();
+})();
+</script>
+</body>
+</html>

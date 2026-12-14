@@ -1,0 +1,32 @@
+slug,unidad,espanol,otomi,variantes,pronunciacion,emoji,color,imagen,grabacion,observacion
+roxa,1,Rosa,Roxa,,rosha,,#ef8db2,,Roxa.ogg,
+naranxa,1,Naranja,Naranxa,Naraxa,naransha,,#f29a12,,Naranxa.ogg,"En unidad1.html aparecía como Naraxa"
+boxo,1,Café,Boxo,,bosho,,#7b4a2b,,boxo.ogg,
+theni,1,Rojo,Theni,Teni,teni,,#d82e35,,,
+kangi,1,Azul,K'angi,Kangi,kangui,,#2e70d1,,,
+paxi,1,Verde,Paxi,K'apaxi|Kanga,pashi,,#329447,,,"CONFLICTO: Paxi (juego.html), K'apaxi (unidad1.html), Kanga (juegoss.html)"
+taxi,1,Blanco,T'axi,Tho,tashi,,#ffffff,,,"CONFLICTO: T'axi (juego.html) vs Tho (juegoss.html)"
+boti,1,Negro,Bot'i,Boti,boti,,#222222,,,
+kaxti,1,Amarillo,K'axti,Kaxti,kashti,,#f5d21c,,,
+kjufoi,1,Morado,Kjuföi,Kjufoi,kyufui,,#8052a6,,,
+gospi,1,Gris,Gospi,,gospi,,#a6a6a6,,,
+bindo,1,Pinto,Bindo,,bindo,,#d2b08c,,,"En juego.html se muestra como color beige/pinto"
+mixtu,2,Gato,Mixtu,Mixu,mishtu,🐱,,gato.png,,"Mixu (duo_otomi.sql) / Mixtu (unidad_animales.html)"
+fyo,2,Perro,F'yo,Yo|Fyo,fyo,🐶,,perro.jpg,,"F'yo (memorama) / Yo (consonantes.html)"
+juiji,2,Burro,Juiji,Juji,juyji,🫏,,burro.jpg,,"Juji (duo_otomi.sql) / Juiji (unidad_animales.html)"
+badu,2,Pato,Badu,,badu,🦆,,,,"En duo_otomi.sql Badu es 'el que pone huevos'; en unidad_animales.html es Pato"
+deje,3,Agua,Deje,Dehe,dehe,💧,,,,"Deje (memorama) / Dehe (vocales.html)"
+jadi,3,Sol,Jädi,Jadi,jadi,☀️,,,,
+zana,3,Luna,Zänä,Zana,sana,🌙,,,,
+tsibi,3,Fuego,Tsibi,,tsibi,🔥,,,,
+se,3,Estrella,Se,,se,⭐,,,,
+toti,3,Noche,T'ot'i,Toti,toti,🌃,,,,
+hai,3,Isla,Hai,,jai,🏝️,,,,
+nguu,4,Casa,Nguu,Ngu,nguu,🏠,,,,"Nguu (memorama) / Ngu (consonantes.html)"
+ye,4,Mano,Y'ë,Ye,ye,✋,,,,
+yofri,4,Uña,Y'ofri,Yofri,yofri,💅,,,,
+detha,4,Maíz,Dethä,Detha,deta,🌽,,,,
+uthe,4,Té,Uthe,,ute,🍵,,te.jpg,,
+jaxia,5,Hola,Jaxia,,jashia,👋,,,,
+juari,5,Buenos días,Juari,Humni ju me,juari,🌅,,,,"Juari y 'Humni ju me' aparecen como 'buenos días' en duo_otomi.sql"
+me,5,Mamá,Me,,me,👩,,,,
